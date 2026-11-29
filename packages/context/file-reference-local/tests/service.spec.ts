@@ -42,6 +42,7 @@ async function stubAgent(
   ctx: Context,
   id = 'file-reference-agent',
   includeCwd = true,
+  agentCtx: Context = ctx,
 ): Promise<{ agent: Agent; dispose: () => Promise<void> }> {
   const root = await mkdtemp(join(tmpdir(), 'dsh-file-reference-service-'))
   roots.push(root)
@@ -53,7 +54,7 @@ async function stubAgent(
     session,
     status: 'idle',
     acceptsNextStep: false,
-    ctx,
+    ctx: agentCtx,
     followup() {},
     steer() {},
     inject() {},
@@ -151,6 +152,21 @@ describe('LocalFileReferenceService', () => {
     await dispose()
     expect(close).toHaveBeenCalledOnce()
     ctx.emit('agent/disposed', { agent })
+  })
+
+  it('survives a prompt fiber already disposed by its agent context', async () => {
+    const ctx = await harness()
+    const agentScope = await ctx.plugin(function agentScopePlugin() {})
+    const { agent } = await stubAgent(ctx, 'file-reference-disposed', true, agentScope.ctx)
+    await ctx.plugin(LocalFileReferenceService)
+    await ctx.fileReferences.list(agent, 'README', new AbortController().signal)
+
+    // The Agent scope disposes the prompt fiber before the registry emits
+    // `agent/disposed`, so a second dispose() returns void instead of a promise.
+    await agentScope.dispose()
+    expect(() => {
+      ctx.emit('agent/disposed', { agent })
+    }).not.toThrow()
   })
 
   it('installs guidance for agents announced after the service and validates deployment tunables', async () => {
