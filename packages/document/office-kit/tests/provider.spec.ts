@@ -27,7 +27,7 @@ vi.mock('../src/locate.ts', async (original) => {
 })
 
 const kit = vi.hoisted(() => ({ create: vi.fn<(options?: ConverterOptions) => Promise<Converter>>() }))
-vi.mock('../src/kit.ts', () => ({ loadKit: async () => ({ createConverter: kit.create }) }))
+vi.mock('@deepseek-ai/libreoffice-kit', () => ({ createConverter: kit.create }))
 
 const absentKit = Object.assign(new Error('Cannot find package'), { code: 'ERR_MODULE_NOT_FOUND' })
 const pdf = Buffer.from('%PDF-1.7\npreview\n%%EOF\n')

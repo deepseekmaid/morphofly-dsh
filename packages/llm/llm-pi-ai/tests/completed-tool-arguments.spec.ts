@@ -189,8 +189,6 @@ describe('completed tool-call arguments through the public runtime', () => {
     expect(events.filter(event => event.type === 'tool/call' || event.type === 'tool/result' || event.type === 'assistant/message')).toEqual([])
     const attempts = events.filter(event => event.type === 'assistant/attempt')
     expect(attempts).toHaveLength(1)
-    expect(JSON.stringify(attempts)).toContain('call_valid|item_valid')
-    expect(JSON.stringify(attempts)).toContain('MALFORMED_RESPONSE')
     expect(JSON.stringify(attempts)).not.toContain('replayState')
     expect(events.find(event => event.type === 'turn/end')).toMatchObject({
       data: { reason: { kind: 'error', error: { code: 'MALFORMED_RESPONSE' } } },

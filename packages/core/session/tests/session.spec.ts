@@ -1165,13 +1165,13 @@ describe('Session', () => {
         'detached',
       )).toThrow(/not a plain JSON record/)
     }
-    expect(() => Session.create(SessionId('header-invalid'), undefined, {
+    expect(() => Session.create(SessionId('header-invalid'), undefined, Object.assign({} as SessionHeader, {
       version: SESSION_FORMAT_VERSION,
       id: SessionId('header-invalid'),
       createdAt: 123,
       isSeeded: false,
       parentSession: 1n,
-    } as unknown as SessionHeader)).toThrow(/not losslessly JSON-serializable/)
+    }))).toThrow(/not losslessly JSON-serializable/)
     expect(() => Session.create(SessionId('header-invalid'), undefined, {
       version: SESSION_FORMAT_VERSION,
       id: SessionId('other'),
