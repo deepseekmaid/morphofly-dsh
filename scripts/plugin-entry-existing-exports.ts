@@ -102,7 +102,8 @@ export const EXISTING_PLUGIN_ENTRY_EXPORTS = {
   ],
   '@deepseek-ai/dsh-llm-pi-ai': ['PiAiAdapter', 'supportedProtocols'],
   '@deepseek-ai/dsh-llm-replay': [
-    'deriveReplayScript', 'installLlmReplay', 'loadReplayScript', 'loadSessionScripts', 'parseSessionHeader',
+    'deriveReplayScript', 'formatAssistantStreamFixture', 'installLlmReplay', 'loadReplayScript', 'loadSessionScripts',
+    'parseAssistantStreamFixture', 'parseSessionFixtureWithStreams', 'parseSessionHeader',
     'parseSessionLog', 'prepareSessionSnapshotFixtureForComparison', 'resolveScriptedEntry',
   ],
   '@deepseek-ai/dsh-llm-retry': ['RetryId'],
