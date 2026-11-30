@@ -88,7 +88,7 @@ if (import.meta.main) {
   if (tuned !== undefined && execve !== undefined) {
     try {
       execve(process.execPath, tuned, process.env)
-    } catch {
+    } catch (_execveRefused) {
       // process.execve refused (unsupported carrier or sandbox): keep the default heap policy.
     }
   }

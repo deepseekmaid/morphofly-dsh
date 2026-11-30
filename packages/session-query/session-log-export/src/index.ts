@@ -23,7 +23,6 @@ import { SESSION_LOG_EXPORT_PATH, SESSION_MARKDOWN_EXPORT_PATH } from './routes.
 export {
   DEFAULT_SESSION_LOG_COMPRESSION_LEVEL,
   flushLiveSessionLog,
-  readSessionLogData,
   readSessionLogText,
   serializeSessionLog,
   SESSION_LOG_FILENAME,

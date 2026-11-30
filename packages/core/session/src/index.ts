@@ -135,7 +135,7 @@ function validateSessionHeader(id: SessionId, input: unknown): SessionHeader {
   if (record.agentPreset !== undefined && typeof record.agentPreset !== 'string') {
     throw new Error('session header agentPreset must be a string')
   }
-  return deepFreeze(record as unknown as SessionHeader)
+  return deepFreeze(Object.assign({} as SessionHeader, record))
 }
 
 /** Validate and freeze one exclusively owned persistence header in place. */
@@ -744,6 +744,16 @@ export class Session {
   }
 
   /**
+   * Append consecutive events together after validating every candidate and dispatch.
+   * Observers read the complete committed log and final message surface.
+   * Listener registration changes during publication take effect on the next append.
+   * Persistence listeners retain their own durability rules.
+   * @param inputs - event payloads and surface intents in commit order. An empty array records no events.
+   * @returns immutable committed events in the same order.
+   * @throws if the Session cannot accept writes, including an empty append, or any candidate or synchronous dispatch validation fails.
+   */
+  append(inputs: readonly SessionEventInput[]): readonly SessionEvent[]
+  /**
    * Append one typed event to the log and synchronously notify observers via
    * the store-owned, module-private publication hooks. The hot path never blocks
    * on I/O — persistence plugins buffer asynchronously. Once the event enters
@@ -785,7 +795,6 @@ export class Session {
    *   append reentered while this acceptance/publication boundary is open also
    *   rejects before the log changes.
    */
-  append(inputs: readonly SessionEventInput[]): readonly SessionEvent[]
   append<T extends SessionEventType>(
     type: T,
     data: SessionEventMap[T],
