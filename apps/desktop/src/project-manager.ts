@@ -30,6 +30,15 @@ const DSH_PACKAGE = '@deepseek-ai/dsh'
 const CORE_BUILD_PACKAGE = '@deepseek-ai/dsh-subprocess-local'
 const WEB_PROFILE = PROFILE_TEMPLATES.web as ProfileTemplate
 const WORKSPACE_SETTINGS = 'nodeLinker: hoisted\nautoInstallPeers: false\n'
+/**
+ * Runtime dependencies that float to the registry at build time and must stay
+ * on a patched line: cross-spawn below 7.1.2 carries Windows argument-injection
+ * advisories (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f)
+ * that are reachable through the MCP stdio transport.
+ */
+const RUNTIME_DEPENDENCY_OVERRIDES: Readonly<Record<string, string>> = {
+  'cross-spawn': '7.1.2',
+}
 function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, undefined, 2)}\n`, { mode: 0o600 })
 }
@@ -133,6 +142,7 @@ export class DesktopProjectManager {
 export function createRuntimeProjectMetadata(projectDir: string, release: DesktopRelease): void {
   mkdirSync(projectDir, { recursive: true, mode: 0o700 })
   const packageSet = verifyDesktopCorePackageSet(projectDir, release.version)
+  const overrides = { ...desktopCorePackageOverrides(packageSet), ...RUNTIME_DEPENDENCY_OVERRIDES }
   const manifest = {
     name: PROJECT_NAME,
     private: true,
@@ -143,7 +153,7 @@ export function createRuntimeProjectMetadata(projectDir: string, release: Deskto
   writeJson(join(projectDir, 'package.json'), manifest)
   writeFileSync(
     join(projectDir, 'pnpm-workspace.yaml'),
-    workspaceFile(desktopCorePackageOverrides(packageSet)),
+    workspaceFile(overrides),
     { mode: 0o600 },
   )
 }
