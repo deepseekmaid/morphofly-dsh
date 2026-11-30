@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-session-format-v4-to-v5",
   "description": "Assistant stream sidecar migration from Session V4 to V5",
-  "version": "0.2.2-rc.1",
+  "version": "0.2.3-alpha.2",
   "publishConfig": {
     "access": "public"
   },
