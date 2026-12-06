@@ -249,6 +249,7 @@ export function testProfileResolution(mode: ExampleMode): void {
         configArgs: ['--profile', 'headless'],
         env: {
           DSH_HOME: home, DSH_AGENTS_HOME: join(root, 'agents'), DSH_TELEMETRY_DISABLED: '1',
+          DSH_DISABLE_GC_TUNING: '1',
           NODE_OPTIONS: undefined, TSX_TSCONFIG_PATH: undefined,
         },
       })

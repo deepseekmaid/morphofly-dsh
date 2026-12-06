@@ -81,7 +81,7 @@ describe('dsh run with Agent Teams enabled', () => {
       expect(result.stdout).toContain('TEAM_WORKFLOW_OK')
 
       const files = (await readdir(sessions, { recursive: true }))
-        .filter(file => file.endsWith('.jsonl'))
+        .filter(file => /session\.v\d+\.jsonl$/u.test(file))
       expect(files).toHaveLength(4)
       const logs = await Promise.all(files.map(file => readFile(join(sessions, file), 'utf8')))
       const parsed = logs.map(records)

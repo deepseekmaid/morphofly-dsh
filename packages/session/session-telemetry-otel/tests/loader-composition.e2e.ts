@@ -49,7 +49,7 @@ async function jsonlFiles(dir: string): Promise<string[]> {
   const paths = await Promise.all(entries.map(async (entry) => {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) return jsonlFiles(path)
-    return entry.isFile() && entry.name.endsWith('.jsonl') ? [path] : []
+    return entry.isFile() && /^session\.v\d+\.jsonl$/u.test(entry.name) ? [path] : []
   }))
   return paths.flat()
 }

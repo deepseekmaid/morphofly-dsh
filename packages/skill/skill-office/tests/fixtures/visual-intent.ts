@@ -95,7 +95,7 @@ export function registerVisualIntentCases(selected: readonly DocumentFormat[]): 
         },
         async inspect(cwd) {
           const logs = await readdir(sessionRoot, { recursive: true })
-          const log = logs.find(path => path.endsWith('session.v4.jsonl'))
+          const log = logs.find(path => path.match(/session\.v\d+\.jsonl$/u))
           expect(log, `No recorded session for ${format} ${intent} in ${sessionRoot}`).toBeDefined()
           const bytes = await readFile(join(sessionRoot, log!))
           const traceDir = process.env.DSH_OFFICE_TRACE_DIR
