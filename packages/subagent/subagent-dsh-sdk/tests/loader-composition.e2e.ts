@@ -169,7 +169,7 @@ describe('SDK subagent routing and diagnostics through the production profile', 
     }
   }, 135_000)
 
-  it('presents the child error diagnostic separately from partial output', async () => {
+  it('reports the child error diagnostic when the failed attempt has no closing message', async () => {
     const child = await childLaunch(true)
     let events: SessionEvent[] = []
     try {
@@ -189,9 +189,11 @@ describe('SDK subagent routing and diagnostics through the production profile', 
         },
       })
       expect(stderr).not.toContain('UNHANDLED')
+      // v5 records a failed attempt as a log-only assistant/attempt, not an
+      // assistant/message; its partial stream deliberately does not become
+      // closing text. The parent still receives the safe diagnostic.
       expect(settlementText(events)).toEqual([
-        'Its closing message:',
-        'partial child loader answer',
+        'It left no closing message.',
         'Subagent failure (provider: DSH SDK; stage: session-run; category: child-error)',
       ])
     } finally {
